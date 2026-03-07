@@ -6,7 +6,12 @@
     "@types/node": "^22.14.1",
     "typescript": "^5.8.3"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "tsc": "rm -rf dist && tsc"
+    "clean": "rm -rf packages/**/scripts",
+    "tsc": "npm run clean && tsc --build",
+    "build": "node bin/build-skills.js"
   }
 }
