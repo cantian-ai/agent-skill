@@ -2,7 +2,10 @@
   "files": [],
   "references": [
     {
-      "path": "packages/bazi"
+      "path": "packages/cantian-bazi"
+    },
+    {
+      "path": "packages/bazi-report"
     }
   ]
 }

@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>리포트 다운로드</title>
+    <link rel="icon" href="https://www.cantian.ai/favicon.ico" />
+    <style>
+      :root {
+        --background: #fdf5ea;
+        --background-soft: #fff9f1;
+        --surface: #fffbf5;
+        --surface-soft: #fff6ea;
+        --text: #333333;
+        --muted: #736d64;
+        --line: #e3d6c2;
+        --primary: #e1b577;
+        --primary-hover: #d29e53;
+        --primary-disabled: #d9c4a6;
+        --pending-bg: #fff6e8;
+        --pending-text: #8b642f;
+        --ok-bg: #eef8f0;
+        --ok-text: #23663d;
+        --error-bg: #fff2f1;
+        --error-text: #9a3933;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans CJK SC', 'Noto Sans CJK TC', 'Noto Sans CJK JP',
+          'Noto Sans CJK KR', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'WenQuanYi Micro Hei', 'Helvetica Neue',
+          Arial, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 12% 14%, rgba(225, 181, 119, 0.18) 0%, transparent 42%),
+          radial-gradient(circle at 88% 86%, rgba(215, 151, 61, 0.15) 0%, transparent 36%),
+          linear-gradient(165deg, var(--background), var(--background-soft));
+      }
+
+      .card {
+        width: min(860px, 100%);
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow:
+          0 24px 40px rgba(158, 119, 56, 0.08),
+          0 4px 10px rgba(72, 57, 35, 0.06);
+        padding: 30px;
+      }
+
+      .hero {
+        margin-bottom: 4px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .hero-main {
+        min-width: 0;
+      }
+
+      .brand-logo {
+        display: block;
+        width: 88px;
+        height: auto;
+        margin: 0;
+      }
+
+      .locale-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #ffffff;
+        padding: 6px 10px;
+      }
+
+      .locale-icon {
+        font-size: 13px;
+        line-height: 1;
+      }
+
+      .locale-select {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        padding-right: 2px;
+        cursor: pointer;
+      }
+
+      .locale-select:focus {
+        outline: none;
+      }
+
+      .hero-sub {
+        margin: 0;
+        max-width: 560px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+
+      .report-type-hint {
+        margin: 0;
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: #7e5e33;
+        background: #f8ead5;
+      }
+
+      .status-card {
+        margin-top: 20px;
+        border: 1px solid #f2ddbb;
+        border-radius: 16px;
+        background: var(--pending-bg);
+        padding: 18px;
+      }
+
+      .status-card.ready {
+        border-color: #b9dfc1;
+        background: var(--ok-bg);
+      }
+
+      .status-card.error {
+        border-color: #f0c7c4;
+        background: var(--error-bg);
+      }
+
+      .status-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .state-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border-radius: 999px;
+        padding: 5px 11px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--pending-text);
+        background: rgba(255, 255, 255, 0.78);
+      }
+
+      .state-badge::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: currentColor;
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      .status-card.ready .state-badge {
+        color: var(--ok-text);
+      }
+
+      .status-card.error .state-badge {
+        color: var(--error-text);
+      }
+
+      .status-card.ready .state-badge::before,
+      .status-card.error .state-badge::before {
+        animation: none;
+      }
+
+      .report-state {
+        margin: 10px 0 0;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--pending-text);
+      }
+
+      .status-card.ready .report-state {
+        color: var(--ok-text);
+      }
+
+      .status-card.error .report-state {
+        color: var(--error-text);
+      }
+
+      .state-meta {
+        margin: 8px 0 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .profile-box {
+        margin-top: 16px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: var(--surface-soft);
+        padding: 18px;
+      }
+
+      .profile-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .profile-loading {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .profile-grid {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+      }
+
+      .profile-item {
+        font-size: 13px;
+        color: var(--muted);
+        padding: 9px 11px;
+        border-radius: 11px;
+        background: #ffffff;
+        border: 1px solid #ebdfcf;
+      }
+
+      .profile-item strong {
+        color: var(--text);
+        margin-right: 6px;
+      }
+
+      .actions {
+        margin-top: 18px;
+      }
+
+      .btn {
+        width: 100%;
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        padding: 14px 20px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          transform 0.15s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        box-shadow: 0 10px 20px rgba(207, 159, 88, 0.28);
+      }
+
+      .btn-primary:hover:enabled {
+        background: var(--primary-hover);
+        transform: translateY(-1px);
+      }
+
+      .btn-primary:disabled {
+        background: var(--primary-disabled);
+        cursor: not-allowed;
+        box-shadow: none;
+        transform: none;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        60% {
+          opacity: 0.35;
+          transform: scale(1.7);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      @media (max-width: 680px) {
+        .card {
+          padding: 22px;
+          border-radius: 16px;
+        }
+
+        .hero {
+          gap: 8px;
+        }
+
+        .hero-top {
+          gap: 10px;
+        }
+
+        .profile-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .report-state {
+          font-size: 17px;
+        }
+
+        .brand-logo {
+          width: 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <header class="hero">
+        <div class="hero-top">
+          <div class="hero-main">
+            <img class="brand-logo" src="https://app.cantian.ai/images/logo/logo_light.png" alt="Cantian" />
+          </div>
+          <div class="locale-switch">
+            <span class="locale-icon" aria-hidden="true">🌐</span>
+            <select id="localeSelect" class="locale-select" aria-label="Switch language">
+              <option value="zh">简体中文</option>
+              <option value="en">English</option>
+              <option value="ja">日本語</option>
+              <option value="ko">한국어</option>
+              <option value="zh-TW">繁體中文</option>
+            </select>
+          </div>
+        </div>
+        <p id="heroSub" class="hero-sub">결제 상태를 확인하는 중입니다. 잠시만 기다려 주세요.</p>
+        <p id="reportTypeHint" class="report-type-hint">리포트 유형: 2026 연간 운세 리포트</p>
+      </header>
+
+      <section class="profile-box">
+        <p class="profile-title">프로필 정보</p>
+        <div id="profileLoading" class="profile-loading">프로필 정보를 불러오는 중...</div>
+        <div id="profileGrid" class="profile-grid" style="display: none">
+          <div class="profile-item"><strong>닉네임</strong><span id="pNickname">-</span></div>
+          <div class="profile-item"><strong>성별</strong><span id="pGender">-</span></div>
+          <div class="profile-item"><strong>출생 일시</strong><span id="pSolarTime">-</span></div>
+          <div class="profile-item"><strong>출생지</strong><span id="pLocation">-</span></div>
+          <div class="profile-item"><strong>띠</strong><span id="pZodiac">-</span></div>
+          <div class="profile-item"><strong>시간대</strong><span id="pTimezone">-</span></div>
+        </div>
+      </section>
+
+      <section id="statusCard" class="status-card">
+        <div class="status-head">
+          <span id="stateBadge" class="state-badge">생성 중</span>
+        </div>
+        <p id="reportState" class="report-state">리포트 생성 중...</p>
+        <p id="stateMeta" class="state-meta">잠시만 기다려 주세요. 상태는 자동으로 새로고침됩니다.</p>
+        <div class="actions">
+          <button id="downloadBtn" class="btn btn-primary" type="button" disabled>리포트 다운로드</button>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      window.__REPORT_PAID_I18N = {
+        hero_sub_paid_confirmed: '결제가 확인되었습니다. 다운로드를 준비하고 있습니다.',
+        hero_sub_unpaid: '유효한 결제 기록을 찾을 수 없습니다.',
+        hero_sub_checking: '결제 상태를 확인하는 중입니다. 잠시만 기다려 주세요.',
+        countdown_prepare_with_remain: '다운로드 준비 중 (${remain}초)',
+        countdown_prepare_initial: '다운로드 준비 중 (${PREPARE_COUNTDOWN_SECONDS}초)',
+        countdown_preparing_file: '파일을 준비 중입니다. 잠시만 기다려 주세요.',
+        countdown_badge: '준비 중',
+        page_title_2026: '2026 연간 리포트',
+        page_title_deep: '사주 리포트',
+        report_type_2026: '리포트 유형: 2026 연간 운세 리포트',
+        report_type_deep: '리포트 유형: 사주 심층 리포트',
+        retry_later_short: '잠시 후 다시 시도해 주세요',
+        retry_later: '잠시 후 다시 시도해 주세요.',
+        gender_male: '남성',
+        gender_female: '여성',
+        gender_unknown: '알 수 없음',
+        status_ready_title: '리포트 생성이 완료되어 다운로드할 수 있습니다',
+        status_ready_meta: '아래 버튼을 눌러 다운로드를 시작하세요.',
+        status_ready_badge: '준비 완료',
+        status_error_title: '현재 다운로드할 수 없습니다',
+        status_error_badge: '오류',
+        status_processing_title: '리포트 생성 중...',
+        status_processing_meta: '잠시만 기다려 주세요. 상태는 자동으로 새로고침됩니다.',
+        status_processing_badge: '생성 중',
+        system_response_error: '시스템 응답이 올바르지 않습니다. 잠시 후 다시 시도해 주세요',
+        network_request_error: '네트워크 요청에 실패했습니다. 잠시 후 다시 시도해 주세요',
+        fallback_file_name: '리포트',
+        year_file_label: '2026연간리포트',
+        deep_file_label: '심화리포트',
+        file_generation_failed: '파일 생성에 실패했습니다. 잠시 후 다시 시도해 주세요',
+        file_generation_timeout: '파일 생성 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요',
+        check_failed: '확인 실패',
+        invalid_page_params: '페이지 파라미터가 유효하지 않습니다. 이메일의 링크로 열어 주세요.',
+        invalid_type_params: 'type 파라미터가 유효하지 않습니다. 이메일의 링크로 열어 주세요.',
+        profile_temp_unavailable: '프로필 정보를 일시적으로 불러올 수 없습니다',
+        unpaid_profile_tip: '이 프로필에 해당하는 유효한 결제 기록을 찾지 못했습니다',
+        unpaid_state_tip: '성공한 결제가 감지되지 않았습니다. 먼저 결제를 완료해 주세요.',
+        report_generating_alert: '리포트가 아직 생성 중입니다. 잠시 후 다시 시도해 주세요.',
+        create_export_failed: '내보내기 작업 생성에 실패했습니다. 잠시 후 다시 시도해 주세요',
+        download_failed: '다운로드에 실패했습니다. 잠시 후 다시 시도해 주세요',
+        download_button: '리포트 다운로드',
+      };
+    </script>
+    <script src="../js/report_paid.js"></script>
+  </body>
+</html>

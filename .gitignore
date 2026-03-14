@@ -3,6 +3,5 @@ node_modules
 .npmrc
 .env
 .DS_Store
-packages/**/scripts
-skills
 tsconfig.tsbuildinfo
+tmp

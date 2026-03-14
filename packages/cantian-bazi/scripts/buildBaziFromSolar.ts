@@ -1,5 +1,5 @@
 import { baziToMarkdown, buildBaziFromSolar } from 'cantian-tymext';
-import { parseArgs } from './util.js';
+import { parseArgs } from './util.ts';
 
 const { time: solarTime, gender, sect } = parseArgs(process.argv);
 

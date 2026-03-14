@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>支付已取消</title>
+    <link rel="icon" href="https://www.cantian.ai/favicon.ico" />
+    <style>
+      :root {
+        --background: #fdf5ea;
+        --background-soft: #fff9f1;
+        --surface: #fffbf5;
+        --surface-soft: #fff6ea;
+        --text: #333333;
+        --muted: #736d64;
+        --line: #e3d6c2;
+        --primary: #e1b577;
+        --warn-bg: #fff2f1;
+        --warn-line: #f0c7c4;
+        --warn-text: #9a3933;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family:
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          "Noto Sans CJK SC",
+          "Noto Sans CJK TC",
+          "Noto Sans CJK JP",
+          "Noto Sans CJK KR",
+          "PingFang SC",
+          "Hiragino Sans GB",
+          "Microsoft YaHei",
+          "WenQuanYi Micro Hei",
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        background:
+          radial-gradient(circle at 12% 14%, rgba(225, 181, 119, 0.18) 0%, transparent 42%),
+          radial-gradient(circle at 88% 86%, rgba(215, 151, 61, 0.15) 0%, transparent 36%),
+          linear-gradient(165deg, var(--background), var(--background-soft));
+        color: var(--text);
+        padding: 24px;
+      }
+
+      .container {
+        width: min(680px, 100%);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 22px;
+        box-shadow:
+          0 24px 40px rgba(158, 119, 56, 0.08),
+          0 4px 10px rgba(72, 57, 35, 0.06);
+        padding: 30px;
+      }
+
+      .top-tools {
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-logo {
+        display: block;
+        width: 88px;
+        height: auto;
+      }
+
+      .locale-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: #ffffff;
+        padding: 6px 10px;
+      }
+
+      .locale-icon {
+        font-size: 13px;
+        line-height: 1;
+      }
+
+      .locale-select {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+        padding-right: 2px;
+        cursor: pointer;
+      }
+
+      .locale-select:focus {
+        outline: none;
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        color: var(--warn-text);
+        font-size: clamp(28px, 3.6vw, 36px);
+        line-height: 1.2;
+      }
+
+      p {
+        margin: 12px 0;
+        line-height: 1.6;
+      }
+
+      .hint {
+        color: var(--muted);
+      }
+
+      .alert {
+        margin-top: 18px;
+        border: 1px solid var(--warn-line);
+        border-radius: 16px;
+        background: var(--warn-bg);
+        padding: 18px;
+      }
+
+      @media (max-width: 680px) {
+        .container {
+          padding: 22px;
+          border-radius: 16px;
+        }
+
+        .brand-logo {
+          width: 80px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <div class="top-tools">
+        <img class="brand-logo" src="https://app.cantian.ai/images/logo/logo_light.png" alt="Cantian" />
+        <div class="locale-switch">
+          <span class="locale-icon" aria-hidden="true">🌐</span>
+          <select id="localeSelect" class="locale-select" aria-label="Switch language">
+            <option value="zh">简体中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+            <option value="zh-TW">繁體中文</option>
+          </select>
+        </div>
+      </div>
+      <section class="alert">
+        <h1>支付已取消</h1>
+        <p>No charge has been made.</p>
+      </section>
+    </main>
+    <script>
+      const SUPPORTED_LOCALES = ["zh", "en", "ja", "ko", "zh-TW"];
+      const localeSelectEl = document.getElementById("localeSelect");
+
+      const LOCALE_ALIASES = {
+        zh: "zh",
+        "zh-cn": "zh",
+        "zh-tw": "zh-TW",
+        en: "en",
+        ja: "ja",
+        ko: "ko",
+      };
+
+      function normalizeLocale(input) {
+        if (typeof input !== "string") return null;
+        return LOCALE_ALIASES[input.trim().replace(/_/g, "-").toLowerCase()] || null;
+      }
+
+      function detectCurrentLocale() {
+        const parts = window.location.pathname.split("/").filter((item) => item.length > 0);
+        for (const part of parts) {
+          const locale = normalizeLocale(part);
+          if (locale) return locale;
+        }
+        return normalizeLocale(document.documentElement.lang) || "en";
+      }
+
+      function buildLocaleUrl(nextLocale) {
+        const url = new URL(window.location.href);
+        const parts = url.pathname.split("/");
+        let localeIndex = -1;
+
+        for (let i = 0; i < parts.length; i += 1) {
+          const part = parts[i];
+          if (!part) continue;
+          if (normalizeLocale(part)) {
+            localeIndex = i;
+            break;
+          }
+        }
+
+        if (localeIndex >= 0) {
+          parts[localeIndex] = nextLocale;
+        } else {
+          return url.toString();
+        }
+
+        url.pathname = parts.join("/").replace(/\/{2,}/g, "/");
+        return url.toString();
+      }
+
+      function setupLocaleSwitcher() {
+        if (!localeSelectEl) return;
+        const current = detectCurrentLocale();
+        localeSelectEl.value = current;
+        localeSelectEl.addEventListener("change", () => {
+          const nextLocale = localeSelectEl.value;
+          if (!SUPPORTED_LOCALES.includes(nextLocale)) return;
+          if (nextLocale === current) return;
+          window.location.href = buildLocaleUrl(nextLocale);
+        });
+      }
+
+      setupLocaleSwitcher();
+    </script>
+  </body>
+</html>

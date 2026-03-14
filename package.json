@@ -4,14 +4,16 @@
   "devDependencies": {
     "@tsconfig/node22": "^22.0.1",
     "@types/node": "^22.14.1",
+    "serve": "^14.2.6",
     "typescript": "^5.8.3"
   },
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "clean": "rm -rf packages/**/scripts",
-    "tsc": "npm run clean && tsc --build",
-    "build": "node bin/build-skills.js"
+    "serve": "serve html -l 8080",
+    "i18n:build": "node bin/generate-i18n-pages-inline.mjs",
+    "typecheck": "tsc --build --noEmit",
+    "package": "bash bin/package-skill.sh"
   }
 }

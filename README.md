@@ -1,37 +1,56 @@
-# Agent Skills
+# Agent Skill 仓库说明
 
-A collection of skills designed for **openclaw**. Each skill is an independent module that can be called by large language models to perform specific tasks.
+这个仓库用于维护多个 skill（而不是单一 skill），采用 monorepo 结构。
 
-> **Cantian AI** · https://www.cantian.ai/
+- `packages/`：skill 源码目录（可包含多个 skill）
+- `skills/`：skill 运行目录（可包含多个 skill）
+- `AGENTS.md`：给 AI 代理的 skill 编写规范
+- `README.md`：给人类读者的仓库说明（本文件）
 
-## Structure
+## 目录约定
 
-```
+```text
 agent-skill/
-├── packages/          # Skill source code
-│   └── bazi/          # Bazi (Four Pillars) skill
-├── skills/            # Packaged skills (for Agent use)
-└── bin/               # Build scripts
+├── AGENTS.md
+├── README.md
+├── package.json
+├── tsconfig.json
+├── packages/
+│   └── <skill-name>/
+│       ├── SKILL.md
+│       ├── package.json
+│       ├── tsconfig.json
+│       └── scripts/
+└── skills/
+    └── <skill-name>/
+        ├── SKILL.md
+        ├── package.json
+        ├── scripts/
+        └── dist-js/ (可选)
 ```
 
-## Available Skills
+说明：
 
-### Bazi (Four Pillars)
+- `packages/<skill-name>/` 与 `skills/<skill-name>/` 可以同时存在多个 skill。
+- 每个 skill 的核心文档是 `SKILL.md`。
+- `scripts/`、`dist-js/` 等目录是否存在取决于该 skill 的实现方式。
 
-- **Description**: Calculate four pillars, five elements, ten gods, and other fortune-telling information based on solar birth time
-- **Use Cases**: Bazi queries, fate analysis, four pillars calculation, solar-to-lunar date conversion
-- **Details**: [`packages/bazi/SKILL.md`](packages/bazi/SKILL.md)
+## 已配置命令
 
-## Build Skills
+根目录 `package.json` 当前只有一个脚本命令：
 
 ```bash
-node bin/build-skills.js <skill-name>
+npm run typecheck
 ```
 
-Example:
+该命令执行：
 
 ```bash
-node bin/build-skills.js bazi
+tsc --build --noEmit
 ```
 
-After building, the packaged skill will be available in the `skills/` directory for Agent use.
+## 文档分工
+
+- 给 AI 代理的 skill 编写规范：`AGENTS.md`
+- 给人类读者的仓库说明：`README.md`（本文件）
+- 具体 skill 的使用与触发描述：各 skill 目录下的 `SKILL.md`

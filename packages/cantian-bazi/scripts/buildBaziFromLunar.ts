@@ -1,5 +1,5 @@
 import { baziToMarkdown, buildBaziFromLunar } from 'cantian-tymext';
-import { parseArgs } from './util.js';
+import { parseArgs } from './util.ts';
 
 const { time: lunarTime, gender, sect } = parseArgs(process.argv);
 
