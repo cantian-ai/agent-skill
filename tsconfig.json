@@ -6,6 +6,12 @@
     },
     {
       "path": "packages/bazi-report"
+    },
+    {
+      "path": "packages/cantian-naming"
+    },
+    {
+      "path": "packages/astronomia-natal-chart"
     }
   ]
 }
